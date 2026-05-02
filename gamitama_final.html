@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Daily Work Log</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>" />
+<link href="https://fonts.googleapis.com/css2?family=Bitcount+Prop+Double&family=DM+Sans:wght@400;500&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f7f5; --bg2: #ffffff; --bg3: #f0f0ed;
+  --border: rgba(0,0,0,0.08); --border2: rgba(0,0,0,0.14);
+  --text: #1a1a1a; --muted: #777770;
+  --accent: #4f7ef7; --accent-dim: rgba(79,126,247,0.09); --accent-hover: #3a6ae0;
+  --success: #2d9e6b; --error: #d94f4f;
+  --submit-bg: #1a1a1a; --submit-color: #ffffff;
+}
+body.gamified {
+  --bg: #0d0d14; --bg2: #13131f; --bg3: #1a1a2e;
+  --border: rgba(255,255,255,0.07); --border2: rgba(255,255,255,0.13);
+  --text: #e8e8f0; --muted: #9d9dbe;
+  --accent: #00f5a0; --accent-dim: rgba(0,245,160,0.12); --accent-hover: #00dda0;
+  --success: #00f5a0; --error: #f43f5e;
+  --submit-bg: #00f5a0; --submit-color: #0d0d14;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); min-height: 100vh; color: var(--text); transition: background 0.3s; font-size: 15px; }
+.app { max-width: 720px; margin: 0 auto; padding: 1.75rem 1.25rem 3rem; }
+.screen { display: none; }
+.screen.active { display: block; }
+.card { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem; margin-bottom: 1rem; }
+.nav { display: flex; gap: 8px; margin-bottom: 1.25rem; flex-wrap: wrap; }
+.nav-btn { font-size: 13px; padding: 7px 16px; border-radius: 8px; border: 1px solid var(--border2); background: transparent; color: var(--muted); cursor: pointer; transition: all 0.15s; font-family: 'DM Sans', sans-serif; }
+.nav-btn.active { background: var(--accent-dim); color: var(--accent); border-color: var(--accent); }
+.nav-btn:hover { color: var(--text); background: var(--bg3); }
+.progress-bar-bg { background: var(--bg3); border-radius: 99px; height: 10px; overflow: hidden; margin: 0.5rem 0; border: 1px solid var(--border); }
+.progress-bar-fill { height: 100%; background: var(--accent); transition: width 0.5s ease; border-radius: 99px; }
+.check-row { display: flex; align-items: flex-start; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--border); }
+.check-row:last-child { border-bottom: none; }
+.check-row input[type=checkbox] { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; cursor: pointer; accent-color: var(--accent); }
+.check-label { flex: 1; }
+.check-label strong { font-size: 13px; font-weight: 500; color: var(--text); display: block; }
+.check-label span { font-size: 12px; color: var(--muted); }
+.xp-pill { font-size: 11px; background: var(--accent-dim); color: var(--accent); border-radius: 4px; padding: 2px 7px; margin-left: 6px; font-family: 'Bitcount Prop Double', monospace; }
+body:not(.gamified) .xp-pill { display: none; }
+.submit-btn { width: 100%; padding: 12px; background: var(--submit-bg); color: var(--submit-color); border: none; border-radius: 10px; font-size: 14px; font-weight: 500; cursor: pointer; margin-top: 1rem; transition: all 0.15s; font-family: 'DM Sans', sans-serif; }
+body.gamified .submit-btn { font-family: 'Bitcount Prop Double', monospace; }
+.submit-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+.submit-btn:active { transform: translateY(0); }
+.submit-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+.secondary-login-btn { width: 100%; padding: 9px; background: transparent; border: 1px solid var(--border2); border-radius: 10px; font-size: 13px; color: var(--muted); cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
+.secondary-login-btn:hover { color: var(--text); background: var(--bg3); }
+.export-btn { font-size: 12px; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border2); background: transparent; color: var(--text); cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
+.export-btn:hover { background: var(--bg3); color: var(--accent); border-color: var(--accent); }
+.login-wrap { max-width: 360px; margin: 3rem auto; }
+.login-wrap input { width: 100%; font-size: 14px; padding: 11px 14px; border: 1px solid var(--border2); border-radius: 10px; background: var(--bg2); color: var(--text); margin-bottom: 10px; outline: none; font-family: 'DM Sans', sans-serif; }
+.login-wrap input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
+.login-wrap input::placeholder { color: var(--muted); }
+.error { font-size: 12px; color: var(--error); margin-top: 6px; }
+.landing-header { text-align: center; margin-bottom: 1.75rem; padding: 2rem 0 0.5rem; }
+.landing-title { font-size: 28px; font-weight: 400; color: var(--text); font-family: 'DM Serif Display', serif; }
+.landing-sub { font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.6; }
+.gamitama-title { font-size: 30px; font-weight: 400; color: var(--accent); font-family: 'Bitcount Prop Double', monospace; letter-spacing: 0.05em; }
+.label { font-size: 12px; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.06em; }
+.section-title { font-size: 11px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.85rem; }
+body.gamified .section-title { font-family: 'Bitcount Prop Double', monospace; }
+.metric-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1rem; }
+.metric-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 0.85rem; text-align: center; }
+.metric-card .val { font-size: 22px; font-weight: 500; color: var(--accent); font-family: 'Bitcount Prop Double', monospace; }
+.metric-card .lbl { font-size: 11px; color: var(--muted); margin-top: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+.level-badge { display: inline-flex; align-items: center; background: rgba(124,58,237,0.22); color: #c4b5fd; border: 1.5px solid rgba(124,58,237,0.5); border-radius: 6px; padding: 5px 14px; font-size: 14px; font-family: 'Bitcount Prop Double', monospace; letter-spacing: 0.04em; }
+.badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.badge-item { background: var(--bg2); border-radius: 10px; padding: 0.85rem; text-align: center; border: 1px solid var(--border); opacity: 0.45; filter: grayscale(1); transition: all 0.2s; }
+.badge-item.unlocked { border-color: rgba(0,245,160,0.4); background: rgba(0,245,160,0.06); opacity: 1; filter: none; }
+.badge-icon { font-size: 24px; margin-bottom: 6px; }
+.badge-name { font-size: 13px; font-weight: 500; color: var(--muted); font-family: 'Bitcount Prop Double', monospace; line-height: 1.5; }
+.badge-desc { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+.badge-item.unlocked .badge-name { color: var(--accent); }
+.badge-item.unlocked .badge-desc { color: rgba(0,245,160,0.85); }
+.leaderboard-row { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--border); }
+.leaderboard-row:last-child { border-bottom: none; }
+.rank-num { font-size: 16px; color: var(--muted); width: 28px; font-family: 'Bitcount Prop Double', monospace; }
+.rank-1 { color: #f59e0b; } .rank-2 { color: #c0c0d0; } .rank-3 { color: #a3c46a; }
+.participant-name { flex: 1; font-size: 14px; font-weight: 500; color: var(--text); }
+.you-tag { font-size: 11px; background: var(--accent-dim); color: var(--accent); border-radius: 4px; padding: 2px 7px; margin-left: 6px; font-family: 'Bitcount Prop Double', monospace; }
+.xp-count { font-size: 13px; font-weight: 500; color: var(--accent); font-family: 'Bitcount Prop Double', monospace; }
+.streak-dot { width: 12px; height: 12px; border-radius: 2px; display: inline-block; margin-right: 4px; }
+.dot-active { background: var(--accent); }
+.dot-inactive { background: var(--bg3); border: 1px solid var(--border2); }
+.dot-skip { background: var(--bg3); border: 1px dashed var(--border2); opacity: 0.4; }
+.preview-xp-box { margin-top: 0.75rem; padding: 0.85rem; background: var(--bg3); border-radius: 8px; border: 1px solid var(--border); }
+.already-done-ctrl { background: rgba(45,158,107,0.08); border: 1px solid rgba(45,158,107,0.3); border-radius: 10px; padding: 1rem; font-size: 14px; color: var(--success); text-align: center; }
+.already-done-game { background: var(--accent-dim); border: 1px solid var(--accent); border-radius: 10px; padding: 1rem; font-size: 14px; color: var(--accent); text-align: center; }
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--submit-bg); color: var(--submit-color); padding: 10px 22px; border-radius: 8px; font-size: 13px; font-weight: 500; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 999; white-space: nowrap; }
+body.gamified .toast { font-family: 'Bitcount Prop Double', monospace; }
+.toast.show { opacity: 1; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.admin-table th { text-align: left; color: var(--muted); font-weight: 500; padding: 6px 8px; border-bottom: 1px solid var(--border); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+.admin-table td { padding: 9px 8px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+.admin-table tr:last-child td { border-bottom: none; }
+.admin-table tr:hover td { background: var(--bg3); }
+.admin-input { flex: 1; font-size: 14px; padding: 8px 12px; border: 1px solid var(--border2); border-radius: 8px; background: var(--bg2); color: var(--text); outline: none; font-family: 'DM Sans', sans-serif; }
+.admin-input:focus { border-color: var(--accent); }
+.admin-input::placeholder { color: var(--muted); }
+.admin-add-btn { padding: 8px 16px; background: var(--submit-bg); color: var(--submit-color); border: none; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; }
+.group-btn { font-size: 11px; padding: 3px 10px; border-radius: 99px; border: 1px solid; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
+.group-btn.g { background: rgba(0,245,160,0.1); color: #00c882; border-color: rgba(0,245,160,0.3); }
+.group-btn.c { background: rgba(79,126,247,0.1); color: #4f7ef7; border-color: rgba(79,126,247,0.25); }
+.check-category { display: flex; align-items: center; gap: 10px; margin: 1rem 0 0.25rem; }
+.check-category-label { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); white-space: nowrap; }
+.check-category-line { flex: 1; height: 1px; background: var(--border); }
+.check-category-icon { font-size: 13px; }
+.day-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--bg3); border: 1px solid var(--border2); display: inline-block; margin-right: 3px; }
+.day-dot.done { background: var(--accent); border-color: var(--accent); }
+
+/* ── SPRITE LAYER ── */
+#spriteCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; opacity: 0; transition: opacity 0.6s; }
+body.gamified #spriteCanvas { opacity: 1; }
+.app { position: relative; z-index: 1; }
+
+/* ── XP EXPLOSION ── */
+#xpExplosion { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.4); pointer-events: none; z-index: 100; text-align: center; opacity: 0; transition: none; }
+#xpExplosion.fire { animation: xpPop 1.8s ease-out forwards; }
+@keyframes xpPop {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
+  15%  { opacity: 1; transform: translate(-50%, -55%) scale(1.15); }
+  35%  { opacity: 1; transform: translate(-50%, -60%) scale(1); }
+  70%  { opacity: 1; transform: translate(-50%, -68%) scale(0.95); }
+  100% { opacity: 0; transform: translate(-50%, -80%) scale(0.85); }
+}
+#xpExplosion .xp-big { font-family: 'Bitcount Prop Double', monospace; font-size: 72px; color: #00f5a0; line-height: 1; text-shadow: 0 0 30px rgba(0,245,160,0.6), 0 0 60px rgba(0,245,160,0.3); }
+#xpExplosion .xp-msg { font-family: 'Bitcount Prop Double', monospace; font-size: 18px; color: #e8e8f0; margin-top: 10px; letter-spacing: 0.05em; }
+
+/* ── LEVEL UP OVERLAY ── */
+#levelUpOverlay { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,0.7); z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+#levelUpOverlay.show { opacity: 1; pointer-events: all; }
+#levelUpOverlay .lu-title { font-family: 'Bitcount Prop Double', monospace; font-size: 14px; color: #9d9dbe; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 12px; }
+#levelUpOverlay .lu-level { font-family: 'Bitcount Prop Double', monospace; font-size: 52px; color: #00f5a0; text-shadow: 0 0 40px rgba(0,245,160,0.5); animation: luPulse 0.6s ease-in-out infinite alternate; }
+#levelUpOverlay .lu-sub { font-size: 14px; color: #9d9dbe; margin-top: 16px; }
+#levelUpOverlay .lu-btn { margin-top: 28px; padding: 12px 32px; background: #00f5a0; color: #0d0d14; border: none; border-radius: 8px; font-family: 'Bitcount Prop Double', monospace; font-size: 14px; font-weight: 700; cursor: pointer; }
+@keyframes luPulse { from { transform: scale(1); } to { transform: scale(1.05); } }
+</style>
+</head>
+<body>
+<canvas id="spriteCanvas"></canvas>
+<div class="app">
+
+<!-- LOADING -->
+<div id="loadingScreen" class="screen">
+  <div style="text-align:center; padding:4rem 1rem;">
+    <div id="loadingMsg" style="font-size:14px; color:var(--muted);">Loading...</div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="loginScreen" class="screen active">
+  <div class="login-wrap">
+    <div class="landing-header">
+      <div id="loginTitle" class="landing-title">Daily Work Log</div>
+      <div class="landing-sub">A two-week work behaviour tracking study.<br>Enter your participant code to continue.</div>
+    </div>
+    <div class="card">
+      <div class="label">Participant code</div>
+      <input type="text" id="loginCode" placeholder="e.g. P01" autocomplete="off" />
+      <button class="submit-btn" onclick="doLogin()">Continue</button>
+      <div id="loginError" class="error" style="display:none;">Code not recognised. Please try again.</div>
+      <div style="margin-top:1rem; border-top:1px solid var(--border); padding-top:1rem;">
+        <div class="label">Researcher access</div>
+        <input type="password" id="adminPass" placeholder="Admin password" />
+        <button onclick="doAdminLogin()" class="secondary-login-btn">Admin login</button>
+        <div id="adminError" class="error" style="display:none;">Incorrect password.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTROL GROUP -->
+<div id="controlScreen" class="screen">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;padding-top:0.5rem;">
+    <div>
+      <span id="cName" style="font-size:15px;font-weight:500;color:var(--text);"></span>
+      <span style="font-size:12px;color:var(--muted);margin-left:8px;">Daily Work Log</span>
+    </div>
+    <button onclick="logout()" style="font-size:12px;color:var(--muted);background:none;border:none;cursor:pointer;">Sign out</button>
+  </div>
+  <div class="card" style="margin-bottom:1rem;">
+    <div style="font-size:13px;color:var(--muted);margin-bottom:8px;">Your progress — <span id="cDaysLogged" style="font-weight:500;color:var(--text);">0</span> of 10 workdays logged</div>
+    <div id="cDayDots"></div>
+  </div>
+  <div class="nav">
+    <button class="nav-btn active" onclick="showControlTab('today')">Today</button>
+    <button class="nav-btn" onclick="showControlTab('history')">History</button>
+  </div>
+  <div id="ctab-today">
+    <div id="cAlreadyDone" class="already-done-ctrl" style="display:none;">All done for today! See you tomorrow.</div>
+    <div id="cChecklistWrap">
+      <div class="card">
+        <div class="section-title">Daily check-in</div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:1rem;line-height:1.6;">Tick everything you did today and submit. Be honest — there are no right or wrong answers.</p>
+
+        <div class="check-category"><span class="check-category-icon">📋</span><span class="check-category-label">Planning</span><span class="check-category-line"></span></div>
+        <div class="check-row"><input type="checkbox" id="cb1" onchange="updateControlPreview()"><div class="check-label"><strong>Planned my workday</strong><span>Listed 3–5 key tasks for the day</span></div></div>
+
+        <div class="check-category"><span class="check-category-icon">🎯</span><span class="check-category-label">Focus</span><span class="check-category-line"></span></div>
+        <div class="check-row"><input type="checkbox" id="cb2a" onchange="updateControlPreview()"><div class="check-label"><strong>Focus block 1</strong><span>25–50 min uninterrupted work</span></div></div>
+        <div class="check-row"><input type="checkbox" id="cb2b" onchange="updateControlPreview()"><div class="check-label"><strong>Focus block 2</strong><span>25–50 min uninterrupted work</span></div></div>
+        <div class="check-row"><input type="checkbox" id="cb2c" onchange="updateControlPreview()"><div class="check-label"><strong>Focus block 3</strong><span>25–50 min uninterrupted work</span></div></div>
+        <div class="check-row"><input type="checkbox" id="cb2d" onchange="updateControlPreview()"><div class="check-label"><strong>Focus block 4</strong><span>25–50 min uninterrupted work</span></div></div>
+
+        <div class="check-category"><span class="check-category-icon">✅</span><span class="check-category-label">Task completion</span><span class="check-category-line"></span></div>
+        <div class="check-row"><input type="checkbox" id="cb3a" onchange="updateControlPreview()"><div class="check-label"><strong>Completed task 1</strong><span>Marked a planned task as done</span></div></div>
+        <div class="check-row"><input type="checkbox" id="cb3b" onchange="updateControlPreview()"><div class="check-label"><strong>Completed task 2</strong><span>Marked a planned task as done</span></div></div>
+        <div class="check-row"><input type="checkbox" id="cb3c" onchange="updateControlPreview()"><div class="check-label"><strong>Completed task 3</strong><span>Marked a planned task as done</span></div></div>
+        <div class="check-row"><input type="checkbox" id="cb3d" onchange="updateControlPreview()"><div class="check-label"><strong>Completed task 4</strong><span>Marked a planned task as done</span></div></div>
+        <div class="check-row"><input type="checkbox" id="cb3e" onchange="updateControlPreview()"><div class="check-label"><strong>Completed task 5</strong><span>Marked a planned task as done</span></div></div>
+
+        <div class="check-category"><span class="check-category-icon">🤝</span><span class="check-category-label">Communication</span><span class="check-category-line"></span></div>
+        <div class="check-row"><input type="checkbox" id="cb4a" onchange="updateControlPreview()"><div class="check-label"><strong>Helpful update (1st)</strong><span>Sent helpful update / feedback to a colleague</span></div></div>
+        <div class="check-row"><input type="checkbox" id="cb4b" onchange="updateControlPreview()"><div class="check-label"><strong>Helpful update (2nd)</strong><span>Sent helpful update / feedback to a colleague</span></div></div>
+
+        <div class="check-category"><span class="check-category-icon">🌙</span><span class="check-category-label">Reflection</span><span class="check-category-line"></span></div>
+        <div class="check-row"><input type="checkbox" id="cb5" onchange="updateControlPreview()"><div class="check-label"><strong>End-of-day reflection</strong><span>1–2 sentence reflection or scheduled a break</span></div></div>
+        <div class="preview-xp-box">
+          <div class="label">Items checked today</div>
+          <div id="cPreview" style="font-size:20px;font-weight:500;color:var(--text);margin-top:2px;">0</div>
+        </div>
+        <button class="submit-btn" id="cSubmitBtn" onclick="submitControl()">Submit today's log</button>
+      </div>
+    </div>
+  </div>
+  <div id="ctab-history" style="display:none;">
+    <div class="card">
+      <div class="section-title">Your activity</div>
+      <div id="cHistoryList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- GAMIFIED GROUP -->
+<div id="participantScreen" class="screen">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;padding-top:0.5rem;">
+    <div>
+      <span id="pName" style="font-size:15px;font-weight:500;color:var(--text);"></span>
+      <span id="pLevelBadge" class="level-badge" style="margin-left:10px;"></span>
+    </div>
+    <button onclick="logout()" style="font-size:11px;color:var(--muted);background:none;border:none;cursor:pointer;">Sign out</button>
+  </div>
+  <div class="metric-grid">
+    <div class="metric-card"><div class="val" id="mXP">0</div><div class="lbl">Total XP</div></div>
+    <div class="metric-card"><div class="val" id="mStreak">0</div><div class="lbl">Day streak</div></div>
+    <div class="metric-card"><div class="val" id="mBadges">0/5</div><div class="lbl">Badges</div></div>
+  </div>
+  <div class="card" style="margin-bottom:1rem;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <span id="levelLabel" style="font-size:11px;color:var(--accent);font-family:'Bitcount Prop Double',monospace;"></span>
+      <span id="xpToNext" style="font-size:12px;color:var(--muted);"></span>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="xpBar" style="width:0%"></div></div>
+  </div>
+  <div class="nav">
+    <button class="nav-btn active" onclick="showTab('today')">Today</button>
+    <button class="nav-btn" onclick="showTab('badges')">Badges</button>
+    <button class="nav-btn" onclick="showTab('leaderboard')">Leaderboard</button>
+    <button class="nav-btn" onclick="showTab('history')">History</button>
+  </div>
+  <div id="tab-today">
+    <div id="alreadyDone" class="already-done-game" style="display:none;">You've already logged today. Come back tomorrow!</div>
+    <div id="checklistWrap">
+      <div class="card">
+        <div class="section-title">Daily check-in</div>
+        <p style="margin-bottom:1rem;font-size:13px;color:var(--muted);">Log what you did today. Be honest — this is for research!</p>
+
+        <div class="check-category"><span class="check-category-icon">📋</span><span class="check-category-label">Planning</span><span class="check-category-line"></span></div>
+        <div class="check-row"><input type="checkbox" id="b1" onchange="updatePreview()"><div class="check-label"><strong>Planned my workday <span class="xp-pill">+5 XP</span></strong><span>Listed 3–5 key tasks for the day</span></div></div>
+
+        <div class="check-category"><span class="check-category-icon">🎯</span><span class="check-category-label">Focus</span><span class="check-category-line"></span></div>
+        <div class="check-row"><input type="checkbox" id="b2a" onchange="updatePreview()"><div class="check-label"><strong>Focus block 1 <span class="xp-pill">+5 XP</span></strong><span>25–50 min uninterrupted work</span></div></div>
+        <div class="check-row"><input type="checkbox" id="b2b" onchange="updatePreview()"><div class="check-label"><strong>Focus block 2 <span class="xp-pill">+5 XP</span></strong><span>25–50 min uninterrupted work</span></div></div>
+        <div class="check-row"><input type="checkbox" id="b2c" onchange="updatePreview()"><div class="check-label"><strong>Focus block 3 <span class="xp-pill">+5 XP</span></strong><span>25–50 min uninterrupted work</span></div></div>
+        <div class="check-row"><input type="checkbox" id="b2d" onchange="updatePreview()"><div class="check-label"><strong>Focus block 4 <span class="xp-pill">+5 XP</span></strong><span>25–50 min uninterrupted work</span></div></div>
+
+        <div class="check-category"><span class="check-category-icon">✅</span><span class="check-category-label">Task completion</span><span class="check-category-line"></span></div>
+        <div class="check-row"><input type="checkbox" id="b3a" onchange="updatePreview()"><div class="check-label"><strong>Completed task 1 <span class="xp-pill">+3 XP</span></strong><span>Marked a planned task as done</span></div></div>
+        <div class="check-row"><input type="checkbox" id="b3b" onchange="updatePreview()"><div class="check-label"><strong>Completed task 2 <span class="xp-pill">+3 XP</span></strong><span>Marked a planned task as done</span></div></div>
+        <div class="check-row"><input type="checkbox" id="b3c" onchange="updatePreview()"><div class="check-label"><strong>Completed task 3 <span class="xp-pill">+3 XP</span></strong><span>Marked a planned task as done</span></div></div>
+        <div class="check-row"><input type="checkbox" id="b3d" onchange="updatePreview()"><div class="check-label"><strong>Completed task 4 <span class="xp-pill">+3 XP</span></strong><span>Marked a planned task as done</span></div></div>
+        <div class="check-row"><input type="checkbox" id="b3e" onchange="updatePreview()"><div class="check-label"><strong>Completed task 5 <span class="xp-pill">+3 XP</span></strong><span>Marked a planned task as done</span></div></div>
+
+        <div class="check-category"><span class="check-category-icon">🤝</span><span class="check-category-label">Communication</span><span class="check-category-line"></span></div>
+        <div class="check-row"><input type="checkbox" id="b4a" onchange="updatePreview()"><div class="check-label"><strong>Helpful update (1st) <span class="xp-pill">+4 XP</span></strong><span>Sent helpful update / feedback to a colleague</span></div></div>
+        <div class="check-row"><input type="checkbox" id="b4b" onchange="updatePreview()"><div class="check-label"><strong>Helpful update (2nd) <span class="xp-pill">+4 XP</span></strong><span>Sent helpful update / feedback to a colleague</span></div></div>
+
+        <div class="check-category"><span class="check-category-icon">🌙</span><span class="check-category-label">Reflection</span><span class="check-category-line"></span></div>
+        <div class="check-row"><input type="checkbox" id="b5" onchange="updatePreview()"><div class="check-label"><strong>End-of-day reflection <span class="xp-pill">+5 XP</span></strong><span>1–2 sentence reflection or scheduled a break</span></div></div>
+        <div class="preview-xp-box">
+          <div class="label">XP you'll earn today</div>
+          <div id="previewXP" style="font-size:18px;font-weight:400;color:var(--accent);font-family:'Bitcount Prop Double',monospace;margin-top:2px;">0 XP</div>
+        </div>
+        <button class="submit-btn" onclick="submitToday()">Submit today's log</button>
+      </div>
+    </div>
+  </div>
+  <div id="tab-badges" style="display:none;"><div class="badge-grid" id="badgeGrid"></div></div>
+  <div id="tab-leaderboard" style="display:none;">
+    <div class="card">
+      <div class="section-title">This week — top 3</div>
+      <div id="leaderboardList"></div>
+      <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);">
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+          <span style="color:var(--muted);">Your XP this week</span>
+          <span id="myWeekXP" style="font-weight:500;color:var(--accent);font-family:'Bitcount Prop Double',monospace;">0</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;">
+          <span style="color:var(--muted);">Group average</span>
+          <span id="avgXP" style="font-weight:500;color:var(--muted);font-family:'Bitcount Prop Double',monospace;">0</span>
+        </div>
+      </div>
+      <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <div style="font-size:13px;color:var(--text);font-weight:500;">Show my name on the leaderboard</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;">Others will see your code instead of "Participant X"</div>
+        </div>
+        <button id="nameToggleBtn" onclick="toggleMyName()" style="font-size:12px;padding:6px 16px;border-radius:8px;border:1px solid var(--border2);background:transparent;color:var(--muted);cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s;min-width:56px;">Off</button>
+      </div>
+    </div>
+  </div>
+  <div id="tab-history" style="display:none;">
+    <div class="card">
+      <div class="section-title">10-day activity</div>
+      <div id="streakDots" style="width:100%;margin-bottom:1rem;"></div>
+      <div id="historyList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="adminScreen" class="screen">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;padding-top:0.5rem;">
+    <h2 style="margin:0;font-size:16px;font-weight:500;">Admin panel</h2>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button class="export-btn" onclick="exportCSV()">Export CSV</button>
+      <button onclick="logout()" style="font-size:12px;color:var(--muted);background:none;border:none;cursor:pointer;">Sign out</button>
+    </div>
+  </div>
+
+  <!-- summary metrics -->
+  <div class="metric-grid" style="grid-template-columns:repeat(4,1fr);">
+    <div class="metric-card"><div class="val" id="aTotal" style="font-size:20px;">0</div><div class="lbl">Participants</div></div>
+    <div class="metric-card"><div class="val" id="aLogs" style="font-size:20px;">0</div><div class="lbl">Total logs</div></div>
+    <div class="metric-card"><div class="val" id="aAvgXP" style="font-size:20px;">0</div><div class="lbl">Avg XP</div></div>
+    <div class="metric-card"><div class="val" id="aActive" style="font-size:20px;">0</div><div class="lbl">Active today</div></div>
+  </div>
+
+  <!-- admin tabs -->
+  <div class="nav" style="margin-bottom:1rem;">
+    <button class="nav-btn active" onclick="showAdminTab('overview')">Overview</button>
+    <button class="nav-btn" onclick="showAdminTab('comparison')">Group comparison</button>
+    <button class="nav-btn" onclick="showAdminTab('categories')">Categories</button>
+    <button class="nav-btn" onclick="showAdminTab('timeline')">Over time</button>
+    <button class="nav-btn" onclick="showAdminTab('participant')">Participants</button>
+    <button class="nav-btn" onclick="showAdminTab('manage')">Manage</button>
+  </div>
+
+  <!-- TAB: OVERVIEW -->
+  <div id="atab-overview">
+    <div class="card" style="overflow-x:auto;">
+      <div class="section-title">All participants</div>
+      <table class="admin-table">
+        <thead><tr><th>Code</th><th>Group</th><th>Total XP</th><th>Streak</th><th>Days logged</th><th>Completion</th><th>Last active</th></tr></thead>
+        <tbody id="adminTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB: GROUP COMPARISON -->
+  <div id="atab-comparison" style="display:none;">
+    <div class="metric-grid" style="grid-template-columns:repeat(2,1fr);margin-bottom:1rem;">
+      <div class="metric-card" style="border:1px solid rgba(0,245,160,0.3);">
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:#00c882;margin-bottom:8px;">Gamified group</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;" id="cmpGameStats"></div>
+      </div>
+      <div class="metric-card" style="border:1px solid rgba(79,126,247,0.3);">
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:#4f7ef7;margin-bottom:8px;">Control group</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;" id="cmpCtrlStats"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title">Side by side — daily averages per category</div>
+      <table class="admin-table" id="cmpTable">
+        <thead><tr><th>Category</th><th style="color:#00c882;">Gamified avg/day</th><th style="color:#4f7ef7;">Control avg/day</th><th>Difference</th></tr></thead>
+        <tbody id="cmpTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB: CATEGORIES -->
+  <div id="atab-categories" style="display:none;">
+    <div class="card">
+      <div class="section-title">Category breakdown by group</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:1rem;">Average times each behaviour was logged per participant per day across the study.</p>
+      <div id="catBars"></div>
+    </div>
+  </div>
+
+  <!-- TAB: OVER TIME -->
+  <div id="atab-timeline" style="display:none;">
+    <div class="card">
+      <div class="section-title">Engagement over time — avg XP per day</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:1rem;">Did participants log more or less as the study progressed? Each point is the group average XP on that calendar date.</p>
+      <div id="timelineChart" style="position:relative;height:200px;"></div>
+    </div>
+    <div class="card">
+      <div class="section-title">Completion rate — days logged out of 10</div>
+      <div id="completionBars"></div>
+    </div>
+  </div>
+
+  <!-- TAB: PARTICIPANT DETAIL -->
+  <div id="atab-participant" style="display:none;">
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="section-title">Select participant</div>
+      <div id="participantPicker" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+    </div>
+    <div id="participantDetail" style="display:none;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;">
+        <div>
+          <span id="pdName" style="font-size:15px;font-weight:500;color:var(--text);"></span>
+          <span id="pdGroup" style="font-size:11px;padding:3px 9px;border-radius:4px;margin-left:8px;"></span>
+        </div>
+        <button onclick="document.getElementById('participantDetail').style.display='none'" style="font-size:12px;color:var(--muted);background:none;border:none;cursor:pointer;">✕ Close</button>
+      </div>
+      <div class="metric-grid" style="margin-bottom:1rem;">
+        <div class="metric-card"><div class="val" id="pdXP" style="font-size:20px;">0</div><div class="lbl">Total XP</div></div>
+        <div class="metric-card"><div class="val" id="pdDays" style="font-size:20px;">0/10</div><div class="lbl">Days logged</div></div>
+        <div class="metric-card"><div class="val" id="pdStreak" style="font-size:20px;">0</div><div class="lbl">Streak</div></div>
+      </div>
+      <div class="card">
+        <div class="section-title">Daily log breakdown</div>
+        <div style="overflow-x:auto;">
+          <table class="admin-table" id="pdTable">
+            <thead><tr><th>Date</th><th>XP</th><th>Plan</th><th>Focus×</th><th>Tasks×</th><th>Support×</th><th>Reflect</th></tr></thead>
+            <tbody id="pdTbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title">XP over time</div>
+        <div id="pdTimeline" style="position:relative;height:120px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: MANAGE -->
+  <div id="atab-manage" style="display:none;">
+    <div class="card">
+      <div class="section-title">Add participant</div>
+      <div style="display:flex;gap:8px;margin-bottom:0.75rem;">
+        <input type="text" id="newCodeInput" placeholder="Code e.g. P15" class="admin-input" />
+        <select id="newGroupSelect" style="padding:8px 12px;border:1px solid var(--border2);border-radius:8px;background:var(--bg2);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;">
+          <option value="control">Control</option>
+          <option value="gamified">Gamified</option>
+        </select>
+        <button onclick="addParticipant()" class="admin-add-btn">Add</button>
+      </div>
+      <div id="existingCodes" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+    </div>
+  </div>
+
+</div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<div id="xpExplosion">
+  <div class="xp-big" id="xpBigNum"></div>
+  <div class="xp-msg" id="xpMsg"></div>
+</div>
+
+<div id="levelUpOverlay">
+  <div class="lu-title">Level up!</div>
+  <div class="lu-level" id="luLevelName"></div>
+  <div class="lu-sub" id="luSub"></div>
+  <button class="lu-btn" onclick="closeLevelUp()">Let's go!</button>
+</div>
+
+<script>
+const SUPABASE_URL="YOUR_SUPABASE_URL"; // Replace with your Supabase project URL
+const SUPABASE_KEY="YOUR_SUPABASE_ANON_KEY"; // Replace with your Supabase anon/public key
+const ADMIN_PASS="YOUR_ADMIN_PASSWORD"; // Replace with your chosen admin password
+const LEVELS=[{name:"Level 1",min:0,max:79},{name:"Level 2",min:80,max:159},{name:"Level 3",min:160,max:239},{name:"Level 4",min:240,max:9999}];
+const XP_MAP={b1:5,b2a:5,b2b:5,b2c:5,b2d:5,b3a:3,b3b:3,b3c:3,b3d:3,b3e:3,b4a:4,b4b:4,b5:5};
+const CTRL_KEYS=["cb1","cb2a","cb2b","cb2c","cb2d","cb3a","cb3b","cb3c","cb3d","cb3e","cb4a","cb4b","cb5"];
+const BADGES_DEF=[
+  {id:"starter",icon:"🌱",name:"Starter",desc:"Used app 3 days in week 1"},
+  {id:"consistency",icon:"🔥",name:"Consistency",desc:"Logged every workday for a full week"},
+  {id:"deepfocus",icon:"🎯",name:"Deep focus",desc:"3+ focus blocks in a single day"},
+  {id:"supportive",icon:"🤝",name:"Supportive colleague",desc:"Logged helpful update on 5 separate days"},
+  {id:"reflection",icon:"📝",name:"Reflection pro",desc:"End-of-day reflection 7 days in a row"}
+];
+
+let currentUser=null,isAdmin=false,currentData=null,currentGroup=null;
+
+async function sb(path,method="GET",body=null){
+  const opts={method,headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json","Prefer":method==="POST"?"return=representation":""}};
+  if(body)opts.body=JSON.stringify(body);
+  const r=await fetch(SUPABASE_URL+path,opts);
+  if(!r.ok)throw new Error(await r.text());
+  const t=await r.text();return t?JSON.parse(t):[];
+}
+
+function today(){
+  const d=new Date();
+  const y=d.getFullYear();
+  const m=String(d.getMonth()+1).padStart(2,"0");
+  const day=String(d.getDate()).padStart(2,"0");
+  return`${y}-${m}-${day}`;
+}
+function getLevel(xp){for(let i=LEVELS.length-1;i>=0;i--){if(xp>=LEVELS[i].min)return i;}return 0;}
+function dayDiff(a,b){return Math.round((new Date(b)-new Date(a))/86400000);}
+
+function applyTheme(group){
+  if(group==="gamified"){document.body.classList.add("gamified");document.title="Gamitama";}
+  else{document.body.classList.remove("gamified");document.title="Daily Work Log";}
+}
+
+function buildDataFromLogs(logs){
+  return{xp:logs.reduce((s,l)=>s+l.xp,0),logs:logs.map(l=>({date:l.date,xp:l.xp,checks:{b1:l.b1,b2a:l.b2a,b2b:l.b2b,b2c:l.b2c,b2d:l.b2d,b3a:l.b3a,b3b:l.b3b,b3c:l.b3c,b3d:l.b3d,b3e:l.b3e,b4a:l.b4a,b4b:l.b4b,b5:l.b5}}))};
+}
+
+function computeXP(checks){let t=0;Object.keys(XP_MAP).forEach(k=>{if(checks[k])t+=XP_MAP[k];});return t;}
+
+function computeBadges(data){
+  const logs=data.logs,badges=[];
+  if(logs.length>=3)badges.push("starter");
+  let consec=0,maxC=0;
+  for(let i=0;i<logs.length;i++){
+    const d=new Date(logs[i].date);
+    if(d.getDay()>=1&&d.getDay()<=5){
+      consec=(i===0||(new Date(logs[i].date)-new Date(logs[i-1].date)===86400000))?consec+1:1;
+      maxC=Math.max(maxC,consec);
+    }
+  }
+  if(maxC>=5)badges.push("consistency");
+  if(logs.find(l=>["b2a","b2b","b2c","b2d"].filter(k=>l.checks[k]).length>=3))badges.push("deepfocus");
+  if(logs.filter(l=>l.checks.b4a||l.checks.b4b).length>=5)badges.push("supportive");
+  let rs=0,mr=0;logs.forEach(l=>{if(l.checks.b5){rs++;mr=Math.max(mr,rs);}else rs=0;});
+  if(mr>=7)badges.push("reflection");
+  return badges;
+}
+
+// Study period
+const STUDY_START="2026-03-30";
+// Easter days — optional/bonus, not blocked
+const EASTER_DATES=new Set(["2026-04-03","2026-04-06"]); // Good Friday 3.4, Easter Monday 6.4
+// No blocked dates — weekends handled by isWorkday, Easter is optional
+
+function isWorkday(dateStr){
+  const d=new Date(dateStr+"T12:00:00");
+  const dow=d.getDay();
+  return dow>=1&&dow<=5;
+}
+
+function isEaster(dateStr){
+  return EASTER_DATES.has(dateStr);
+}
+
+function localDateStr(d){
+  const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");
+  return`${y}-${m}-${day}`;
+}
+
+function prevWorkday(dateStr){
+  const d=new Date(dateStr+"T12:00:00");
+  do{d.setDate(d.getDate()-1);}while(!isWorkday(localDateStr(d)));
+  return localDateStr(d);
+}
+
+// Build calendar: always show 2 weeks
+// Week 1: 30.3–4.4, Week 2: 6.4–10.4 (Easter Mon optional), Week 3: 14.4–17.4+22.4 (but we show Mon 14.4 week)
+function buildCalendarWeeks(){
+  const todayStr=today();
+  const week2Start="2026-04-06";  // Monday — Easter Monday (optional)
+  const week3Start="2026-04-14";  // Monday after Easter week
+  const showWeek3=todayStr>=week3Start;
+
+  if(!showWeek3){
+    return[
+      getWeekDays("2026-03-30"),  // Week 1: Mon 30.3 – Fri 3.4
+      getWeekDays("2026-04-06"),  // Week 2: Mon 6.4 (Easter) – Fri 10.4
+    ];
+  } else {
+    return[
+      getWeekDays("2026-04-06"),  // Week 2: Mon 6.4 – Fri 10.4
+      getWeekDays("2026-04-14"),  // Week 3: Mon 14.4 – Fri 17.4 (+ extra days 22-25.4 shown separately)
+    ];
+  }
+}
+
+function getWeekDays(mondayStr){
+  // Returns all weekdays (Mon-Fri) for the week starting on mondayStr
+  // For Easter week, Good Friday and Easter Monday are included as optional
+  const days=[];
+  const mon=new Date(mondayStr+"T12:00:00");
+  for(let i=0;i<5;i++){
+    const d=new Date(mon);
+    d.setDate(mon.getDate()+i);
+    days.push(localDateStr(d));
+  }
+  return days;
+}
+
+// Get the Monday of the week containing a given date
+function getMondayOf(dateStr){
+  const d=new Date(dateStr+"T12:00:00");
+  const dow=d.getDay();
+  const diff=dow===0?-6:1-dow; // Mon=1, so shift back
+  d.setDate(d.getDate()+diff);
+  return localDateStr(d);
+}
+
+function getStreak(logs){
+  if(!logs.length)return 0;
+  // Only count workday logs
+  const workLogs=[...logs].filter(l=>isWorkday(l.date)).sort((a,b)=>b.date.localeCompare(a.date));
+  if(!workLogs.length)return 0;
+  const todayStr=today();
+  const todayIsWorkday=isWorkday(todayStr);
+  const lastWorkday=todayIsWorkday?todayStr:prevWorkday(todayStr);
+  // Streak must start from today or yesterday (last workday)
+  if(workLogs[0].date!==lastWorkday&&workLogs[0].date!==todayStr)return 0;
+  let streak=1,prev=workLogs[0].date;
+  for(let i=1;i<workLogs.length;i++){
+    const expected=prevWorkday(prev);
+    if(workLogs[i].date===expected){streak++;prev=workLogs[i].date;}
+    else break;
+  }
+  return streak;
+}
+
+function thisWeekXP(data){
+  const now=new Date(),ws=new Date(now);ws.setDate(now.getDate()-now.getDay());
+  return data.logs.filter(l=>new Date(l.date)>=ws).reduce((s,l)=>s+l.xp,0);
+}
+
+function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active");}
+function showLoading(msg="Loading..."){document.getElementById("loadingMsg").textContent=msg;showScreen("loadingScreen");}
+
+async function doLogin(){
+  const code=document.getElementById("loginCode").value.trim().toUpperCase();
+  if(!code)return;
+  showLoading("Checking your code...");
+  try{
+    const rows=await sb("/rest/v1/participants?code=eq."+encodeURIComponent(code));
+    if(!rows.length){showScreen("loginScreen");document.getElementById("loginError").style.display="block";return;}
+    document.getElementById("loginError").style.display="none";
+    currentUser=code;currentGroup=rows[0].group_name||"control";isAdmin=false;
+    applyTheme(currentGroup);
+    await loadParticipantData();
+  }catch(e){showScreen("loginScreen");document.getElementById("loginError").textContent="Connection error. Try again.";document.getElementById("loginError").style.display="block";}
+}
+
+async function doAdminLogin(){
+  if(document.getElementById("adminPass").value!==ADMIN_PASS){document.getElementById("adminError").style.display="block";return;}
+  document.getElementById("adminError").style.display="none";
+  isAdmin=true;currentUser="ADMIN";showLoading("Loading...");await showAdmin();
+}
+
+function logout(){
+  currentUser=null;isAdmin=false;currentData=null;currentGroup=null;
+  document.getElementById("loginCode").value="";document.getElementById("adminPass").value="";
+  applyTheme("control");showScreen("loginScreen");
+}
+
+async function loadParticipantData(){
+  showLoading("Loading your data...");
+  try{
+    const logs=await sb("/rest/v1/logs?code=eq."+encodeURIComponent(currentUser)+"&order=date.asc");
+    currentData=buildDataFromLogs(logs);
+    if(currentGroup==="gamified"){
+      showScreen("participantScreen");
+      document.getElementById("pName").textContent="Hi, "+currentUser;
+      updateStats(currentData);showTab("today");
+    }else{
+      showScreen("controlScreen");
+      document.getElementById("cName").textContent="Hi, "+currentUser;
+      renderControlDashboard();showControlTab("today");
+    }
+  }catch(e){showScreen("loginScreen");alert("Failed to load data. Please try again.");}
+}
+
+/* ── CONTROL ── */
+function renderControlDashboard(){
+  const DAY_SHORT=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  const n=currentData.logs.length;
+  document.getElementById("cDaysLogged").textContent=n;
+  const weeks=buildCalendarWeeks();
+  const loggedDates=new Set(currentData.logs.map(l=>l.date));
+  const todayStr=today();
+
+  const renderWeek=(days)=>`<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%;">
+    ${days.map(ds=>{
+      const logged=loggedDates.has(ds);
+      const isToday=ds===todayStr;
+      const isFuture=ds>todayStr;
+      const isEasterDay=isEaster(ds);
+      const dt=new Date(ds+"T12:00:00");
+      const dayName=DAY_SHORT[dt.getDay()];
+      const dateLabel=dt.getDate()+"."+(dt.getMonth()+1)+".";
+      const bg=logged?"var(--accent)":isToday?"var(--accent-dim)":"var(--bg3)";
+      const textColor=logged?"#0d0d14":isToday?"var(--accent)":isFuture?"var(--border2)":"var(--muted)";
+      const border=isToday?"2px solid var(--accent)":isEasterDay?"2px dashed var(--border2)":"1px solid var(--border2)";
+      const icon=logged?"✓":isToday?"·":isFuture?"":"—";
+      return`<div style="text-align:center;padding:10px 4px;border-radius:10px;background:${bg};border:${border};width:100%;${isFuture&&!isToday?"opacity:0.5":""}">
+        <div style="font-size:11px;font-weight:500;color:${textColor};text-transform:uppercase;letter-spacing:0.06em;">${dayName}</div>
+        <div style="font-size:12px;color:${textColor};margin-top:3px;">${dateLabel}</div>
+        ${isEasterDay&&!logged?`<div style="font-size:9px;color:var(--muted);margin-top:2px;">optional</div>`:`<div style="font-size:16px;margin-top:5px;">${icon}</div>`}
+      </div>`;
+    }).join("")}
+  </div>`;
+
+  document.getElementById("cDayDots").innerHTML=`
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:0.5rem;width:100%;">
+      ${weeks.map(renderWeek).join("")}
+    </div>`;
+}
+
+function updateControlPreview(){
+  document.getElementById("cPreview").textContent=CTRL_KEYS.filter(k=>document.getElementById(k)?.checked).length;
+}
+
+async function submitControl(){
+  const checks={};
+  CTRL_KEYS.forEach(k=>{const el=document.getElementById(k);if(el)checks[k.slice(1)]=el.checked;});
+  const xp=computeXP(checks);
+  const btn=document.getElementById("cSubmitBtn");
+  btn.disabled=true;btn.textContent="Saving...";
+  try{
+    await sb("/rest/v1/logs","POST",{code:currentUser,date:today(),xp,...checks});
+    CTRL_KEYS.forEach(k=>{const el=document.getElementById(k);if(el)el.checked=false;});
+    const logs=await sb("/rest/v1/logs?code=eq."+encodeURIComponent(currentUser)+"&order=date.asc");
+    currentData=buildDataFromLogs(logs);
+    renderControlDashboard();showToast("Log submitted!");showControlTab("today");
+  }catch(e){showToast("Error saving. Try again.");}
+  btn.disabled=false;btn.textContent="Submit today's log";
+}
+
+function showControlTab(tab){
+  ["today","history"].forEach(t=>document.getElementById("ctab-"+t).style.display=t===tab?"block":"none");
+  document.querySelectorAll("#controlScreen .nav-btn").forEach((b,i)=>b.classList.toggle("active",["today","history"][i]===tab));
+  if(tab==="today"){
+    const todayStr=today();
+    const done=currentData.logs.find(l=>l.date===todayStr);
+    const isWeekend=!isWorkday(todayStr)&&!isEaster(todayStr);
+    document.getElementById("cAlreadyDone").style.display=(done||isWeekend)?"block":"none";
+    document.getElementById("cAlreadyDone").textContent=isWeekend?"No logging today — enjoy your weekend! 🌿":"All done for today! See you tomorrow.";
+    document.getElementById("cChecklistWrap").style.display=(done||isWeekend)?"none":"block";
+    updateControlPreview();
+  }
+  if(tab==="history")renderControlHistory();
+}
+
+function renderControlHistory(){
+  const hist=document.getElementById("cHistoryList");
+  if(!currentData.logs.length){hist.innerHTML="<p style='font-size:13px;color:var(--muted);'>No logs yet.</p>";return;}
+  hist.innerHTML=[...currentData.logs].sort((a,b)=>b.date.localeCompare(a.date)).map(l=>{
+    const count=Object.values(l.checks).filter(Boolean).length;
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);">
+      <span style="font-size:13px;">${l.date}</span>
+      <span style="font-size:12px;color:var(--muted);">${count} item${count!==1?"s":""} checked</span>
+    </div>`;
+  }).join("");
+}
+
+/* ── GAMIFIED ── */
+function updateStats(data){
+  const li=getLevel(data.xp),lv=LEVELS[li],nx=LEVELS[Math.min(li+1,LEVELS.length-1)];
+  const pct=li===LEVELS.length-1?100:Math.round((data.xp-lv.min)/(nx.min-lv.min)*100);
+  document.getElementById("pLevelBadge").textContent=lv.name;
+  document.getElementById("mXP").textContent=data.xp;
+  document.getElementById("mStreak").textContent=getStreak(data.logs);
+  document.getElementById("mBadges").textContent=computeBadges(data).length+"/5";
+  document.getElementById("levelLabel").textContent=lv.name;
+  document.getElementById("xpToNext").textContent=li===LEVELS.length-1?"Max level!":(nx.min-data.xp)+" XP to "+nx.name;
+  document.getElementById("xpBar").style.width=pct+"%";
+}
+
+function showTab(tab){
+  ["today","badges","leaderboard","history"].forEach(t=>document.getElementById("tab-"+t).style.display=t===tab?"block":"none");
+  document.querySelectorAll("#participantScreen .nav-btn").forEach((b,i)=>b.classList.toggle("active",["today","badges","leaderboard","history"][i]===tab));
+  if(tab==="today")renderToday();
+  if(tab==="badges")renderBadges();
+  if(tab==="leaderboard")renderLeaderboard();
+  if(tab==="history")renderHistory();
+}
+
+function renderToday(){
+  const todayStr=today();
+  const done=currentData.logs.find(l=>l.date===todayStr);
+  const isWeekend=!isWorkday(todayStr)&&!isEaster(todayStr);
+  const alreadyDoneEl=document.getElementById("alreadyDone");
+  alreadyDoneEl.style.display=(done||isWeekend)?"block":"none";
+  alreadyDoneEl.textContent=isWeekend?"No logging today — enjoy your weekend! 🌿":"You've already logged today. Come back tomorrow!";
+  document.getElementById("checklistWrap").style.display=(done||isWeekend)?"none":"block";
+  updatePreview();
+}
+
+function updatePreview(){
+  let xp=0;Object.keys(XP_MAP).forEach(k=>{const el=document.getElementById(k);if(el&&el.checked)xp+=XP_MAP[k];});
+  document.getElementById("previewXP").textContent=xp+" XP";
+}
+
+async function submitToday(){
+  const checks={};Object.keys(XP_MAP).forEach(k=>{const el=document.getElementById(k);if(el)checks[k]=el.checked;});
+  const xp=computeXP(checks);
+  const prevXP=currentData.xp;
+  const prevLevel=getLevel(prevXP);
+  const btn=document.querySelector("#checklistWrap .submit-btn");
+  btn.disabled=true;btn.textContent="Saving...";
+  try{
+    await sb("/rest/v1/logs","POST",{code:currentUser,date:today(),xp,...checks});
+    Object.keys(XP_MAP).forEach(k=>{const el=document.getElementById(k);if(el)el.checked=false;});
+    const logs=await sb("/rest/v1/logs?code=eq."+encodeURIComponent(currentUser)+"&order=date.asc");
+    currentData=buildDataFromLogs(logs);
+    const newLevel=getLevel(currentData.xp);
+    updateStats(currentData);
+    renderToday();
+    if(xp>0) fireXPExplosion(xp, checks);
+    if(newLevel>prevLevel) setTimeout(()=>showLevelUp(newLevel),1900);
+  }catch(e){showToast("Error saving. Try again.");}
+  btn.disabled=false;btn.textContent="Submit today's log";
+}
+
+function fireXPExplosion(xp, checks){
+  const maxXP=Object.values(XP_MAP).reduce((a,b)=>a+b,0);
+  const ratio=xp/maxXP;
+  let msg;
+  if(ratio>=0.85)      msg="Perfect day! Keep it up!";
+  else if(ratio>=0.6)  msg="Strong work today!";
+  else if(ratio>=0.35) msg="Good effort — build on it!";
+  else                 msg="Every log counts. See you tomorrow!";
+
+  const el=document.getElementById("xpExplosion");
+  document.getElementById("xpBigNum").textContent="+"+xp+" XP";
+  document.getElementById("xpMsg").textContent=msg;
+  el.classList.remove("fire");
+  void el.offsetWidth;
+  el.classList.add("fire");
+  setTimeout(()=>el.classList.remove("fire"),1900);
+}
+
+function showLevelUp(levelIdx){
+  const lv=LEVELS[levelIdx];
+  document.getElementById("luLevelName").textContent=lv.name;
+  document.getElementById("luSub").textContent="You reached "+lv.name+"! Keep the streak going.";
+  document.getElementById("levelUpOverlay").classList.add("show");
+}
+
+function closeLevelUp(){
+  document.getElementById("levelUpOverlay").classList.remove("show");
+}
+
+function renderBadges(){
+  const earned=computeBadges(currentData);
+  document.getElementById("badgeGrid").innerHTML=BADGES_DEF.map(b=>`
+    <div class="badge-item ${earned.includes(b.id)?"unlocked":""}">
+      <div class="badge-icon">${b.icon}</div>
+      <div class="badge-name">${b.name}</div>
+      <div class="badge-desc">${earned.includes(b.id)?"Unlocked!":b.desc}</div>
+    </div>`).join("");
+}
+
+let _myShowName=false;
+let _leaderboardData=null;
+
+async function toggleMyName(){
+  _myShowName=!_myShowName;
+  const btn=document.getElementById("nameToggleBtn");
+  btn.textContent=_myShowName?"On":"Off";
+  btn.style.color=_myShowName?"var(--accent)":"var(--muted)";
+  btn.style.borderColor=_myShowName?"var(--accent)":"var(--border2)";
+  try{
+    await sb("/rest/v1/participants?code=eq."+encodeURIComponent(currentUser),"PATCH",{show_name:_myShowName});
+  }catch(e){/* fail silently — preference saved locally for session */}
+  if(_leaderboardData)drawLeaderboard(_leaderboardData);
+}
+
+function drawLeaderboard({sorted,myWeek,avg,myRank,nameMap}){
+  const top3=sorted.slice(0,3),rankClasses=["rank-1","rank-2","rank-3"];
+  document.getElementById("leaderboardList").innerHTML=top3.map((d,i)=>{
+    const showName=nameMap&&nameMap[d.code];
+    const displayName=showName?d.code:`Participant ${String.fromCharCode(65+i)}`;
+    return`<div class="leaderboard-row">
+      <span class="rank-num ${rankClasses[i]}">${i+1}</span>
+      <span class="participant-name">${displayName}${d.code===currentUser?"<span class='you-tag'>you</span>":""}</span>
+      <span class="xp-count">${thisWeekXP(d.data)} XP</span>
+    </div>`;
+  }).join("")+(myRank>3?`<div style="padding:8px 0;font-size:13px;color:var(--muted);">Your rank this week: #${myRank}</div>`:"");
+  document.getElementById("myWeekXP").textContent=myWeek;
+  document.getElementById("avgXP").textContent=avg;
+}
+
+async function renderLeaderboard(){
+  document.getElementById("leaderboardList").innerHTML="<p style='font-size:13px;color:var(--muted);'>Loading...</p>";
+  try{
+    const parts=await sb("/rest/v1/participants?group_name=eq.gamified");
+    const allLogs=await sb("/rest/v1/logs");
+    const allData=parts.map(p=>({code:p.code,data:buildDataFromLogs(allLogs.filter(l=>l.code===p.code))}));
+    const sorted=[...allData].sort((a,b)=>thisWeekXP(b.data)-thisWeekXP(a.data));
+    const myWeek=thisWeekXP(currentData);
+    const avg=Math.round(allData.reduce((s,d)=>s+thisWeekXP(d.data),0)/Math.max(allData.length,1));
+    const myRank=sorted.findIndex(d=>d.code===currentUser)+1;
+    // Build name map — only show name if participant opted in
+    const nameMap={};
+    parts.forEach(p=>{if(p.show_name)nameMap[p.code]=true;});
+    // Sync my own toggle state from DB
+    const me=parts.find(p=>p.code===currentUser);
+    if(me&&me.show_name!==undefined){
+      _myShowName=!!me.show_name;
+      const btn=document.getElementById("nameToggleBtn");
+      if(btn){
+        btn.textContent=_myShowName?"On":"Off";
+        btn.style.color=_myShowName?"var(--accent)":"var(--muted)";
+        btn.style.borderColor=_myShowName?"var(--accent)":"var(--border2)";
+      }
+    }
+    _leaderboardData={sorted,myWeek,avg,myRank,nameMap};
+    drawLeaderboard(_leaderboardData);
+  }catch(e){document.getElementById("leaderboardList").innerHTML="<p style='font-size:13px;color:var(--muted);'>Could not load leaderboard.</p>";}
+}
+
+function renderHistory(){
+  const DAY_SHORT=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  const weeks=buildCalendarWeeks();
+  const loggedDates=new Set(currentData.logs.map(l=>l.date));
+  const todayStr=today();
+
+  const renderWeek=(days)=>days.map(ds=>{
+    const logged=loggedDates.has(ds);
+    const isToday=ds===todayStr;
+    const isFuture=ds>todayStr;
+    const isEasterDay=isEaster(ds);
+    const dt=new Date(ds+"T12:00:00");
+    const dayName=DAY_SHORT[dt.getDay()];
+    const dateLabel=dt.getDate()+"."+(dt.getMonth()+1)+".";
+    const bg=logged?"var(--accent)":isToday?"var(--accent-dim)":"var(--bg3)";
+    const textColor=logged?"#0d0d14":isToday?"var(--accent)":isFuture?"var(--border2)":"var(--muted)";
+    const border=isToday?"2px solid var(--accent)":isEasterDay?"2px dashed var(--border2)":"1px solid var(--border2)";
+    const icon=logged?"✓":isToday?"·":isFuture?"":"—";
+    return`<div style="text-align:center;padding:10px 4px;border-radius:10px;background:${bg};border:${border};width:100%;${isFuture&&!isToday?"opacity:0.5":""}">
+      <div style="font-size:11px;font-weight:500;color:${textColor};text-transform:uppercase;letter-spacing:0.06em;">${dayName}</div>
+      <div style="font-size:12px;color:${textColor};margin-top:3px;">${dateLabel}</div>
+      ${isEasterDay&&!logged?`<div style="font-size:9px;color:var(--muted);margin-top:2px;">optional</div>`:`<div style="font-size:16px;margin-top:5px;">${icon}</div>`}
+    </div>`;
+  }).join("");
+
+  document.getElementById("streakDots").innerHTML=`
+    <div style="display:flex;flex-direction:column;gap:8px;width:100%;">
+      ${weeks.map(w=>`<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%;">${renderWeek(w)}</div>`).join("")}
+    </div>`;
+
+  const hist=document.getElementById("historyList");
+  if(!currentData.logs.length){hist.innerHTML="<p style='font-size:13px;color:var(--muted);margin-top:0.5rem;'>No logs yet.</p>";return;}
+  hist.innerHTML="<div style='margin-top:0.75rem;border-top:1px solid var(--border);padding-top:0.75rem;'>"+
+    [...currentData.logs].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,15).map(l=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);">
+      <span style="font-size:13px;">${l.date}</span>
+      <span style="font-size:11px;background:var(--accent-dim);color:var(--accent);border-radius:4px;padding:2px 7px;font-family:'Bitcount Prop Double',monospace;">+${l.xp} XP</span>
+    </div>`).join("")+"</div>";
+}
+
+/* ── ADMIN ── */
+async function showAdmin(){showScreen("adminScreen");await renderAdmin();}
+
+function showAdminTab(tab){
+  ["overview","comparison","categories","timeline","participant","manage"].forEach(t=>{
+    const el=document.getElementById("atab-"+t);
+    if(el)el.style.display=t===tab?"block":"none";
+  });
+  document.querySelectorAll("#adminScreen .nav-btn").forEach((b,i)=>{
+    b.classList.toggle("active",["overview","comparison","categories","timeline","participant","manage"][i]===tab);
+  });
+  if(tab==="comparison")renderComparison();
+  if(tab==="categories")renderCategories();
+  if(tab==="timeline")renderTimeline();
+  if(tab==="participant")renderParticipantPicker();
+}
+
+async function renderAdmin(){
+  document.getElementById("adminTbody").innerHTML="<tr><td colspan='7' style='color:var(--muted);font-size:13px;padding:1rem 0;'>Loading...</td></tr>";
+  try{
+    const parts=await sb("/rest/v1/participants");
+    const allLogs=await sb("/rest/v1/logs");
+    const todayStr=today();
+    let totalLogs=0,totalXP=0,activeToday=0;
+    document.getElementById("adminTbody").innerHTML=parts.map(p=>{
+      const logs=allLogs.filter(l=>l.code===p.code);
+      const data=buildDataFromLogs(logs);
+      totalLogs+=logs.length;totalXP+=data.xp;
+      const lastLog=logs.length?[...logs].sort((a,b)=>b.date.localeCompare(a.date))[0].date:"—";
+      if(lastLog===todayStr)activeToday++;
+      const grp=p.group_name||"control";
+      const completion=Math.round((logs.length/10)*100);
+      const compColor=completion>=80?"#00c882":completion>=50?"#f59e0b":"#f43f5e";
+      return `<tr>
+        <td><strong>${p.code}</strong></td>
+        <td><button class="group-btn ${grp==="gamified"?"g":"c"}" onclick="toggleGroup('${p.code}','${grp}')">${grp==="gamified"?"Gamified":"Control"}</button></td>
+        <td>${data.xp}</td>
+        <td>${getStreak(data.logs)}</td>
+        <td>${logs.length}/10</td>
+        <td><span style="font-size:12px;font-weight:500;color:${compColor};">${completion}%</span></td>
+        <td>${lastLog}</td>
+      </tr>`;
+    }).join("");
+    document.getElementById("aTotal").textContent=parts.length;
+    document.getElementById("aLogs").textContent=totalLogs;
+    document.getElementById("aAvgXP").textContent=parts.length?Math.round(totalXP/parts.length):0;
+    document.getElementById("aActive").textContent=activeToday;
+    document.getElementById("existingCodes").innerHTML=parts.map(p=>{
+      const g=p.group_name||"control",isG=g==="gamified";
+      return `<span style="display:inline-block;font-size:11px;padding:3px 9px;border-radius:4px;background:${isG?"rgba(0,245,160,0.1)":"rgba(79,126,247,0.1)"};color:${isG?"#00c882":"#4f7ef7"};border:1px solid ${isG?"rgba(0,245,160,0.2)":"rgba(79,126,247,0.2)"};margin-right:4px;margin-bottom:4px;">${p.code} (${isG?"G":"C"})</span>`;
+    }).join("");
+    window._allLogs=allLogs;window._allParts=parts;
+  }catch(e){document.getElementById("adminTbody").innerHTML="<tr><td colspan='7' style='color:var(--error);font-size:13px;'>Failed to load.</td></tr>";}
+}
+
+function groupStats(parts, logs, groupName){
+  const gParts=parts.filter(p=>(p.group_name||"control")===groupName);
+  const gLogs=logs.filter(l=>gParts.find(p=>p.code===l.code));
+  const n=gParts.length;
+  if(!n)return null;
+  const totalXP=gLogs.reduce((s,l)=>s+l.xp,0);
+  const avgXP=Math.round(totalXP/n);
+  const avgDays=Math.round((gLogs.length/n)*10)/10;
+  const completion=Math.round((gLogs.length/(n*10))*100);
+  const avgFocus=Math.round((gLogs.reduce((s,l)=>s+[l.b2a,l.b2b,l.b2c,l.b2d].filter(Boolean).length,0)/Math.max(gLogs.length,1))*10)/10;
+  const avgTasks=Math.round((gLogs.reduce((s,l)=>s+[l.b3a,l.b3b,l.b3c,l.b3d,l.b3e].filter(Boolean).length,0)/Math.max(gLogs.length,1))*10)/10;
+  const planRate=Math.round((gLogs.filter(l=>l.b1).length/Math.max(gLogs.length,1))*100);
+  const reflectRate=Math.round((gLogs.filter(l=>l.b5).length/Math.max(gLogs.length,1))*100);
+  return{n,avgXP,avgDays,completion,avgFocus,avgTasks,planRate,reflectRate,logs:gLogs};
+}
+
+function statCard(label,value){
+  return`<div style="background:var(--bg3);border-radius:8px;padding:8px;text-align:center;">
+    <div style="font-size:16px;font-weight:500;color:var(--text);">${value}</div>
+    <div style="font-size:10px;color:var(--muted);margin-top:2px;">${label}</div>
+  </div>`;
+}
+
+function renderComparison(){
+  const parts=window._allParts||[],logs=window._allLogs||[];
+  const gS=groupStats(parts,logs,"gamified");
+  const cS=groupStats(parts,logs,"control");
+  if(!gS||!cS){document.getElementById("cmpGameStats").innerHTML="<p style='font-size:13px;color:var(--muted);'>No data yet.</p>";return;}
+  document.getElementById("cmpGameStats").innerHTML=
+    statCard("Participants",gS.n)+statCard("Avg XP",gS.avgXP)+
+    statCard("Avg days logged",gS.avgDays)+statCard("Completion",gS.completion+"%");
+  document.getElementById("cmpCtrlStats").innerHTML=
+    statCard("Participants",cS.n)+statCard("Avg XP",cS.avgXP)+
+    statCard("Avg days logged",cS.avgDays)+statCard("Completion",cS.completion+"%");
+
+  const cats=[
+    {label:"Planning (b1)",gVal:gS.planRate+"%",cVal:cS.planRate+"%",gRaw:gS.planRate,cRaw:cS.planRate,pct:true},
+    {label:"Focus blocks (avg/day)",gVal:gS.avgFocus,cVal:cS.avgFocus,gRaw:gS.avgFocus,cRaw:cS.avgFocus,pct:false},
+    {label:"Tasks completed (avg/day)",gVal:gS.avgTasks,cVal:cS.avgTasks,gRaw:gS.avgTasks,cRaw:cS.avgTasks,pct:false},
+    {label:"Reflection (b5)",gVal:gS.reflectRate+"%",cVal:cS.reflectRate+"%",gRaw:gS.reflectRate,cRaw:cS.reflectRate,pct:true},
+  ];
+  document.getElementById("cmpTbody").innerHTML=cats.map(c=>{
+    const diff=Math.round((c.gRaw-c.cRaw)*10)/10;
+    const diffStr=(diff>0?"+":"")+diff+(c.pct?"%":"");
+    const diffColor=diff>0?"#00c882":diff<0?"#f43f5e":"var(--muted)";
+    return`<tr>
+      <td>${c.label}</td>
+      <td style="color:#00c882;font-weight:500;">${c.gVal}</td>
+      <td style="color:#4f7ef7;font-weight:500;">${c.cVal}</td>
+      <td style="color:${diffColor};font-weight:500;">${diffStr}</td>
+    </tr>`;
+  }).join("");
+}
+
+function renderCategories(){
+  const parts=window._allParts||[],logs=window._allLogs||[];
+  const gS=groupStats(parts,logs,"gamified");
+  const cS=groupStats(parts,logs,"control");
+  if(!gS||!cS){document.getElementById("catBars").innerHTML="<p style='font-size:13px;color:var(--muted);'>No data yet.</p>";return;}
+
+  const cats=[
+    {label:"📋 Planning",gVal:Math.round(gS.gLogs?gS.gLogs.filter(l=>l.b1).length/Math.max(gS.logs.length,1)*100:gS.planRate),cVal:cS.planRate,max:100,unit:"%"},
+    {label:"🎯 Focus blocks",gVal:gS.avgFocus,cVal:cS.avgFocus,max:4,unit:"/day"},
+    {label:"✅ Tasks",gVal:gS.avgTasks,cVal:cS.avgTasks,max:5,unit:"/day"},
+    {label:"🤝 Support",
+      gVal:Math.round(gS.logs.reduce((s,l)=>s+[l.b4a,l.b4b].filter(Boolean).length,0)/Math.max(gS.logs.length,1)*10)/10,
+      cVal:Math.round(cS.logs.reduce((s,l)=>s+[l.b4a,l.b4b].filter(Boolean).length,0)/Math.max(cS.logs.length,1)*10)/10,
+      max:2,unit:"/day"},
+    {label:"🌙 Reflection",gVal:gS.reflectRate,cVal:cS.reflectRate,max:100,unit:"%"},
+  ];
+
+  document.getElementById("catBars").innerHTML=cats.map(c=>{
+    const gPct=Math.min(Math.round((c.gVal/c.max)*100),100);
+    const cPct=Math.min(Math.round((c.cVal/c.max)*100),100);
+    return`<div style="margin-bottom:1.25rem;">
+      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:500;margin-bottom:6px;">
+        <span>${c.label}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+        <span style="font-size:11px;color:#00c882;width:60px;">Gamified</span>
+        <div style="flex:1;background:var(--bg3);border-radius:99px;height:10px;overflow:hidden;">
+          <div style="width:${gPct}%;height:100%;background:#00c882;border-radius:99px;transition:width 0.5s;"></div>
+        </div>
+        <span style="font-size:12px;font-weight:500;color:#00c882;width:50px;text-align:right;">${c.gVal}${c.unit}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-size:11px;color:#4f7ef7;width:60px;">Control</span>
+        <div style="flex:1;background:var(--bg3);border-radius:99px;height:10px;overflow:hidden;">
+          <div style="width:${cPct}%;height:100%;background:#4f7ef7;border-radius:99px;transition:width 0.5s;"></div>
+        </div>
+        <span style="font-size:12px;font-weight:500;color:#4f7ef7;width:50px;text-align:right;">${c.cVal}${c.unit}</span>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function renderTimeline(){
+  const parts=window._allParts||[],logs=window._allLogs||[];
+  const byDate={};
+  logs.forEach(l=>{
+    const grp=(parts.find(p=>p.code===l.code)||{}).group_name||"control";
+    if(!byDate[l.date])byDate[l.date]={gamified:[],control:[]};
+    byDate[l.date][grp].push(l.xp);
+  });
+  const dates=Object.keys(byDate).sort();
+  if(!dates.length){document.getElementById("timelineChart").innerHTML="<p style='font-size:13px;color:var(--muted);'>No data yet.</p>";return;}
+
+  const gAvgs=dates.map(d=>byDate[d].gamified.length?Math.round(byDate[d].gamified.reduce((a,b)=>a+b,0)/byDate[d].gamified.length):null);
+  const cAvgs=dates.map(d=>byDate[d].control.length?Math.round(byDate[d].control.reduce((a,b)=>a+b,0)/byDate[d].control.length):null);
+  const allVals=[...gAvgs,...cAvgs].filter(v=>v!==null);
+  const maxVal=Math.max(...allVals,1);
+  const W=600,H=160,PAD=10;
+  const n=dates.length;
+  const xPos=i=>PAD+(i/(Math.max(n-1,1)))*(W-PAD*2);
+  const yPos=v=>H-PAD-((v/maxVal)*(H-PAD*2));
+
+  function makeLine(avgs,color){
+    const pts=avgs.map((v,i)=>v!==null?{x:xPos(i),y:yPos(v)}:null);
+    const segs=[];let cur=[];
+    pts.forEach(p=>{if(p){cur.push(p);}else{if(cur.length>1)segs.push(cur);cur=[];}});
+    if(cur.length>1)segs.push(cur);
+    const lines=segs.map(s=>`<polyline points="${s.map(p=>`${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>`).join("");
+    const dots=pts.filter(Boolean).map(p=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="${color}"/>`).join("");
+    return lines+dots;
+  }
+
+  document.getElementById("timelineChart").innerHTML=`
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:180px;overflow:visible;">
+      <line x1="${PAD}" y1="${PAD}" x2="${PAD}" y2="${H-PAD}" stroke="var(--border2)" stroke-width="1"/>
+      <line x1="${PAD}" y1="${H-PAD}" x2="${W-PAD}" y2="${H-PAD}" stroke="var(--border2)" stroke-width="1"/>
+      ${makeLine(gAvgs,"#00c882")}
+      ${makeLine(cAvgs,"#4f7ef7")}
+    </svg>
+    <div style="display:flex;gap:1rem;margin-top:8px;font-size:12px;">
+      <span style="color:#00c882;">● Gamified</span>
+      <span style="color:#4f7ef7;">● Control</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px;">
+      <span>${dates[0]||""}</span><span>${dates[dates.length-1]||""}</span>
+    </div>`;
+
+  // Completion bars
+  const allParts=parts.map(p=>{
+    const pLogs=logs.filter(l=>l.code===p.code);
+    const grp=p.group_name||"control";
+    return{code:p.code,grp,days:pLogs.length};
+  }).sort((a,b)=>b.days-a.days);
+  document.getElementById("completionBars").innerHTML=allParts.map(p=>{
+    const pct=Math.round((p.days/10)*100);
+    const color=p.grp==="gamified"?"#00c882":"#4f7ef7";
+    return`<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+      <span style="font-size:12px;color:var(--text);width:72px;">${p.code}</span>
+      <span style="font-size:10px;color:${color};width:48px;">${p.grp==="gamified"?"G":"C"}</span>
+      <div style="flex:1;background:var(--bg3);border-radius:99px;height:8px;overflow:hidden;">
+        <div style="width:${pct}%;height:100%;background:${color};border-radius:99px;"></div>
+      </div>
+      <span style="font-size:12px;font-weight:500;color:var(--text);width:36px;text-align:right;">${p.days}/10</span>
+    </div>`;
+  }).join("");
+}
+
+function renderParticipantPicker(){
+  const parts=window._allParts||[];
+  document.getElementById("participantPicker").innerHTML=parts.map(p=>{
+    const grp=p.group_name||"control",isG=grp==="gamified";
+    return`<button onclick="showParticipantDetail('${p.code}')" style="font-size:11px;padding:5px 12px;border-radius:6px;border:1px solid ${isG?"rgba(0,245,160,0.3)":"rgba(79,126,247,0.3)"};background:${isG?"rgba(0,245,160,0.08)":"rgba(79,126,247,0.08)"};color:${isG?"#00c882":"#4f7ef7"};cursor:pointer;">${p.code}</button>`;
+  }).join("");
+}
+
+function showParticipantDetail(code){
+  const parts=window._allParts||[],logs=window._allLogs||[];
+  const p=parts.find(x=>x.code===code);
+  const pLogs=logs.filter(l=>l.code===code).sort((a,b)=>a.date.localeCompare(b.date));
+  const data=buildDataFromLogs(pLogs);
+  const grp=p?p.group_name||"control":"control";
+  const isG=grp==="gamified";
+
+  document.getElementById("pdName").textContent=code;
+  document.getElementById("pdGroup").textContent=isG?"Gamified":"Control";
+  document.getElementById("pdGroup").style.cssText=`font-size:11px;padding:3px 9px;border-radius:4px;margin-left:8px;background:${isG?"rgba(0,245,160,0.1)":"rgba(79,126,247,0.1)"};color:${isG?"#00c882":"#4f7ef7"};`;
+  document.getElementById("pdXP").textContent=data.xp;
+  document.getElementById("pdDays").textContent=pLogs.length+"/10";
+  document.getElementById("pdStreak").textContent=getStreak(data.logs);
+
+  document.getElementById("pdTbody").innerHTML=pLogs.map(l=>{
+    const focus=[l.b2a,l.b2b,l.b2c,l.b2d].filter(Boolean).length;
+    const tasks=[l.b3a,l.b3b,l.b3c,l.b3d,l.b3e].filter(Boolean).length;
+    const support=[l.b4a,l.b4b].filter(Boolean).length;
+    return`<tr>
+      <td>${l.date}</td>
+      <td><span style="font-size:11px;background:var(--accent-dim);color:var(--accent);border-radius:4px;padding:1px 6px;">+${l.xp}</span></td>
+      <td>${l.b1?"✓":"—"}</td>
+      <td>${focus}</td>
+      <td>${tasks}</td>
+      <td>${support}</td>
+      <td>${l.b5?"✓":"—"}</td>
+    </tr>`;
+  }).join("");
+
+  // Mini XP timeline
+  if(pLogs.length>1){
+    const W=600,H=100,PAD=8;
+    const maxXP=Math.max(...pLogs.map(l=>l.xp),1);
+    const xPos=i=>PAD+(i/Math.max(pLogs.length-1,1))*(W-PAD*2);
+    const yPos=v=>H-PAD-((v/maxXP)*(H-PAD*2));
+    const pts=pLogs.map((l,i)=>`${xPos(i).toFixed(1)},${yPos(l.xp).toFixed(1)}`).join(" ");
+    const dots=pLogs.map((l,i)=>`<circle cx="${xPos(i).toFixed(1)}" cy="${yPos(l.xp).toFixed(1)}" r="4" fill="${isG?"#00c882":"#4f7ef7"}"/>`).join("");
+    document.getElementById("pdTimeline").innerHTML=`
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:110px;overflow:visible;">
+        <line x1="${PAD}" y1="${PAD}" x2="${PAD}" y2="${H-PAD}" stroke="var(--border2)" stroke-width="1"/>
+        <line x1="${PAD}" y1="${H-PAD}" x2="${W-PAD}" y2="${H-PAD}" stroke="var(--border2)" stroke-width="1"/>
+        <polyline points="${pts}" fill="none" stroke="${isG?"#00c882":"#4f7ef7"}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        ${dots}
+      </svg>`;
+  } else {
+    document.getElementById("pdTimeline").innerHTML="<p style='font-size:13px;color:var(--muted);'>Not enough data for a chart yet.</p>";
+  }
+
+  document.getElementById("participantDetail").style.display="block";
+  document.getElementById("participantDetail").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+async function toggleGroup(code,current){
+  const next=current==="gamified"?"control":"gamified";
+  try{await sb("/rest/v1/participants?code=eq."+encodeURIComponent(code),"PATCH",{group_name:next});showToast(code+" → "+next);await renderAdmin();}
+  catch(e){showToast("Error updating group.");}
+}
+
+async function addParticipant(){
+  const code=document.getElementById("newCodeInput").value.trim().toUpperCase();
+  const group=document.getElementById("newGroupSelect").value;
+  if(!code)return;
+  try{
+    await sb("/rest/v1/participants","POST",{code,group_name:group});
+    document.getElementById("newCodeInput").value="";
+    showToast("Added "+code+" ("+group+")");await renderAdmin();
+  }catch(e){showToast("Error: code may already exist.");}
+}
+
+function exportCSV(){
+  const allLogs=window._allLogs||[],allParts=window._allParts||[];
+  const rows=[["code","group","date","xp_earned","b1_plan","b2_focus_count","b3_tasks_count","b4_support_count","b5_reflection","total_xp","streak"]];
+  allParts.forEach(p=>{
+    const logs=allLogs.filter(l=>l.code===p.code);
+    const data=buildDataFromLogs(logs);
+    logs.forEach(l=>{rows.push([p.code,p.group_name||"control",l.date,l.xp,l.b1?1:0,
+      [l.b2a,l.b2b,l.b2c,l.b2d].filter(Boolean).length,
+      [l.b3a,l.b3b,l.b3c,l.b3d,l.b3e].filter(Boolean).length,
+      [l.b4a,l.b4b].filter(Boolean).length,l.b5?1:0,data.xp,getStreak(data.logs)]);});
+  });
+  const a=document.createElement("a");
+  a.href="data:text/csv;charset=utf-8,"+encodeURIComponent(rows.map(r=>r.join(",")).join("\n"));
+  a.download="gamitama_data.csv";a.click();
+}
+
+function showToast(msg){
+  const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),2500);
+}
+
+document.getElementById("loginCode").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin();});
+document.getElementById("adminPass").addEventListener("keydown",e=>{if(e.key==="Enter")doAdminLogin();});
+</script>
+<script>
+// ── PIXEL SPRITE RENDERER ──
+const canvas = document.getElementById('spriteCanvas');
+const ctx = canvas.getContext('2d');
+
+// Sprite pixel maps — 1 = filled, 0 = empty
+const SPRITES = [
+  // classic squid
+  [[0,0,1,0,0,0,1,0,0],[0,0,0,1,0,1,0,0,0],[0,0,1,1,1,1,1,0,0],[0,1,1,0,1,0,1,1,0],[1,1,1,1,1,1,1,1,1],[1,0,1,1,1,1,1,0,1],[1,0,1,0,0,0,1,0,1],[0,0,0,1,0,1,0,0,0]],
+  // crab
+  [[1,0,0,1,0,1,0,0,1],[0,1,0,0,1,0,0,1,0],[0,1,1,1,1,1,1,1,0],[1,1,0,1,1,1,0,1,1],[1,1,1,1,1,1,1,1,1],[0,1,1,1,1,1,1,1,0],[0,1,0,0,0,0,0,1,0],[1,0,0,0,0,0,0,0,1]],
+  // octopus
+  [[0,0,0,1,1,0,0,0],[0,0,1,1,1,1,0,0],[0,1,1,1,1,1,1,0],[1,1,0,1,1,0,1,1],[1,1,1,1,1,1,1,1],[0,1,1,1,1,1,1,0],[0,1,0,0,0,0,1,0],[1,0,1,0,0,1,0,1]],
+  // small alien
+  [[0,1,0,1,0],[1,0,1,0,1],[1,1,1,1,1],[0,1,1,1,0],[0,0,1,0,0]],
+  // bug
+  [[1,0,1,1,1,0,1],[0,1,1,1,1,1,0],[1,1,0,1,0,1,1],[1,0,1,1,1,0,1],[0,1,0,1,0,1,0]],
+];
+
+const COLORS = ['#00f5a0','#7c3aed','#f59e0b','#f43f5e','#38bdf8','#a78bfa','#34d399','#fb923c'];
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+function drawSprite(sprite, x, y, scale, color, alpha) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  for (let row = 0; row < sprite.length; row++) {
+    for (let col = 0; col < sprite[row].length; col++) {
+      if (sprite[row][col]) {
+        ctx.fillRect(
+          Math.round(x + col * scale),
+          Math.round(y + row * scale),
+          scale, scale
+        );
+      }
+    }
+  }
+  ctx.restore();
+}
+
+// Create sprites — only on the sides, outside the main content column
+function makeSprite() {
+  const sprite = SPRITES[Math.floor(Math.random() * SPRITES.length)];
+  const scale = Math.floor(Math.random() * 3) + 3; // 3–5px per pixel
+  const side = Math.random() < 0.5 ? 'left' : 'right';
+  const appW = Math.min(680, window.innerWidth);
+  const margin = (window.innerWidth - appW) / 2;
+  const spriteW = sprite[0].length * scale;
+  const maxX = Math.max(margin - spriteW - 10, 10);
+
+  let x;
+  if (side === 'left') {
+    x = Math.random() * Math.max(maxX, 20);
+  } else {
+    const rightStart = window.innerWidth - margin + 10;
+    x = rightStart + Math.random() * Math.max(maxX, 20);
+    x = Math.min(x, window.innerWidth - spriteW - 4);
+  }
+
+  return {
+    sprite,
+    scale,
+    color: COLORS[Math.floor(Math.random() * COLORS.length)],
+    x,
+    y: -sprite.length * scale - 20,
+    speed: 0.3 + Math.random() * 0.5,
+    alpha: 0.12 + Math.random() * 0.18,
+    drift: (Math.random() - 0.5) * 0.15,
+    frame: 0,
+  };
+}
+
+let sprites = [];
+let lastSpawn = 0;
+let isGamified = false;
+let animId = null;
+
+function spawnIfNeeded(now) {
+  if (sprites.length < 14 && now - lastSpawn > 1200) {
+    sprites.push(makeSprite());
+    lastSpawn = now;
+  }
+}
+
+function tick(now) {
+  animId = requestAnimationFrame(tick);
+  if (!isGamified) { ctx.clearRect(0, 0, canvas.width, canvas.height); return; }
+
+  spawnIfNeeded(now);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  sprites = sprites.filter(s => s.y < canvas.height + 100);
+  for (const s of sprites) {
+    s.y += s.speed;
+    s.x += s.drift;
+    drawSprite(s.sprite, s.x, s.y, s.scale, s.color, s.alpha);
+  }
+}
+requestAnimationFrame(tick);
+
+// Hook into theme switching
+const _origApplyTheme = window.applyTheme;
+window.applyTheme = function(group) {
+  _origApplyTheme(group);
+  isGamified = group === 'gamified';
+  if (!isGamified) { sprites = []; ctx.clearRect(0, 0, canvas.width, canvas.height); }
+};
+</script>
+</body>
+</html>
